@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2027 門市行事曆｜一目了然版</title>
+<title>2027 門市年曆｜定案可微調版</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,122 +16,98 @@
     -webkit-font-smoothing: antialiased;
   }
   .mono { font-variant-numeric: tabular-nums; }
-  .toast {
-    transition: opacity 0.2s ease, transform 0.2s ease;
-  }
-  .toast.hide {
-    opacity: 0;
-    transform: translateY(12px);
-    pointer-events: none;
-  }
+  .toast { transition: opacity 0.2s ease, transform 0.2s ease; }
+  .toast.hide { opacity: 0; transform: translateY(12px); pointer-events: none; }
 </style>
 </head>
-<body class="min-h-screen">
+<body class="min-h-screen pb-12">
 
-<div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-9">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
 
-  <!-- Clean Simple Header -->
-  <header class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+  <!-- Top Header -->
+  <header class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
       <div>
-        <div class="text-xs font-bold text-blue-700 tracking-wide">民國 116 年 · 2027 年度定案版</div>
-        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 mt-1">
-          2027 門市會議與活動行事曆
+        <div class="text-xs font-bold text-blue-700">民國 116 年 · 2027 定案版（可點擊微調）</div>
+        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 mt-0.5">
+          2027 門市年曆與會議行事曆
         </h1>
-        <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-          年中節奏超固定：每月<strong>第 3 週日（店長）→ 週一（股東）→ 週二（訓練）</strong>；月底固定 <strong>29 號（店長）→ 30 號（股東）</strong>，2 月底停開、4 月底照常。
-        </p>
       </div>
-      <div class="flex flex-wrap gap-2 shrink-0">
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="btnShareLink" type="button"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+          複製分享連結
+        </button>
         <button id="btnCopy" type="button"
-          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.98] transition">
-          複製全年文字
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition">
+          複製文字
         </button>
         <button id="btnIcs" type="button"
-          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold bg-blue-700 text-white hover:bg-blue-800 active:scale-[0.98] transition">
-          匯入行事曆 (.ics)
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-700 text-white hover:bg-blue-800 transition">
+          匯出 .ics
+        </button>
+        <button id="btnReset" type="button"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
+          還原預設
         </button>
       </div>
     </div>
 
-    <!-- 3 Key Rules Summary (Crystal Clear) -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5 pt-5 border-t border-slate-100 text-sm">
-      <div class="flex items-start gap-2.5 rounded-2xl bg-blue-50/80 px-3.5 py-3">
-        <span class="w-2.5 h-2.5 rounded-full bg-blue-700 mt-1.5 shrink-0"></span>
-        <div>
-          <div class="font-bold text-blue-950">月中 3 天連排</div>
-          <div class="text-xs text-blue-900/80 mt-0.5">週日店長 → 週一股東 → 週二訓練（全年避開中秋節）</div>
-        </div>
+    <!-- Filter + Legend Bar -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mt-4 pt-3.5 border-t border-slate-100">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-slate-600">
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block"></span>店長會議</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-700 inline-block"></span>店股東會議</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-600 inline-block"></span>從業人員訓練</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-violet-600 inline-block"></span>晶泉丰旅內訓</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-600 inline-block"></span>除夕／走春／開工</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2.5 rounded-sm bg-red-50 border border-red-200 inline-block"></span>連假／重要節日</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-700 inline-block"></span>自訂活動</span>
       </div>
-      <div class="flex items-start gap-2.5 rounded-2xl bg-amber-50/90 px-3.5 py-3">
-        <span class="w-2.5 h-2.5 rounded-full bg-amber-600 mt-1.5 shrink-0"></span>
-        <div>
-          <div class="font-bold text-amber-950">月底 29・30 號</div>
-          <div class="text-xs text-amber-900/80 mt-0.5">2 月底不開；4/29–4/30 維持不變；母親節／父親節無撞期</div>
-        </div>
-      </div>
-      <div class="flex items-start gap-2.5 rounded-2xl bg-violet-50/90 px-3.5 py-3">
-        <span class="w-2.5 h-2.5 rounded-full bg-violet-600 mt-1.5 shrink-0"></span>
-        <div>
-          <div class="font-bold text-violet-950">年初重點檔期</div>
-          <div class="text-xs text-violet-900/80 mt-0.5">晶泉丰旅 1/30–2/2 · 除夕 2/5 · 走春 2/7晚–2/9 · 開工 2/10</div>
-        </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+        <button data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">全部</button>
+        <button data-filter="mgr" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">店長會</button>
+        <button data-filter="sh" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">股東會</button>
+        <button data-filter="trn" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">訓練</button>
+        <button data-filter="special" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">內訓＆春節</button>
       </div>
     </div>
   </header>
 
-  <!-- Highlight Box: Jan 30 - Feb 10 -->
-  <section class="mt-4 bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-sm">
-    <h2 class="text-sm font-bold text-slate-900 mb-3">年初重要行程（1 月底 ～ 2 月初）</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
-      <div class="rounded-2xl bg-violet-50 border border-violet-200/80 p-3">
-        <div class="font-bold text-violet-800">晶泉丰旅內訓・前三名</div>
-        <div class="text-sm font-black text-slate-900 mono mt-1">1/30(六)–1/31(日)</div>
-        <div class="text-[11px] text-violet-800/80 mt-0.5">與 1/30 股東會同日</div>
-      </div>
-      <div class="rounded-2xl bg-violet-50 border border-violet-200/80 p-3">
-        <div class="font-bold text-violet-800">晶泉丰旅內訓・四五名</div>
-        <div class="text-sm font-black text-slate-900 mono mt-1">2/1(一)–2/2(二)</div>
-        <div class="text-[11px] text-violet-800/80 mt-0.5">第二梯次</div>
-      </div>
-      <div class="rounded-2xl bg-rose-50 border border-rose-200/80 p-3">
-        <div class="font-bold text-rose-800">除夕夜</div>
-        <div class="text-sm font-black text-slate-900 mono mt-1">2/5(五)</div>
-        <div class="text-[11px] text-rose-800/80 mt-0.5">2/6(六) 大年初一</div>
-      </div>
-      <div class="rounded-2xl bg-rose-50 border border-rose-200/80 p-3">
-        <div class="font-bold text-rose-800">春節走春</div>
-        <div class="text-sm font-black text-slate-900 mono mt-1">2/7(日)晚–2/9(二)</div>
-        <div class="text-[11px] text-rose-800/80 mt-0.5">初二晚／初三走到初四</div>
-      </div>
-      <div class="rounded-2xl bg-emerald-50 border border-emerald-200/80 p-3">
-        <div class="font-bold text-emerald-800">初五開工</div>
-        <div class="text-sm font-black text-slate-900 mono mt-1">2/10(三)</div>
-        <div class="text-[11px] text-emerald-800/80 mt-0.5">開工大吉</div>
-      </div>
-    </div>
-  </section>
+  <!-- Main Split Layout: Left 12-Month Grid / Right Sticky Editor -->
+  <main class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-  <!-- Simple Filter & View Toggle -->
-  <section class="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-1">
-    <div class="flex flex-wrap items-center gap-1.5">
-      <button data-filter="all" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">全部顯示</button>
-      <button data-filter="sh" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">只看股東會</button>
-      <button data-filter="mgr" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">只看店長會</button>
-      <button data-filter="trn" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">只看人員訓練</button>
-    </div>
-    <div class="inline-flex bg-white border border-slate-200 p-1 rounded-xl self-start sm:self-auto shadow-sm">
-      <button data-view="cards" class="view-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">月份卡片</button>
-      <button data-view="table" class="view-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition">精簡總表</button>
-    </div>
-  </section>
+    <!-- Left: 12-Month Compact Color-Square Calendar -->
+    <section class="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+        <h2 class="text-sm sm:text-base font-bold text-slate-900">2027 十二個月年曆</h2>
+        <span class="text-xs text-slate-500">點選任一日期即可在右側微調或新增</span>
+      </div>
+      <div id="calendarGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+    </section>
 
-  <!-- Main Content -->
-  <main id="contentArea" class="mt-4"></main>
+    <!-- Right: Sticky Edit Panel & Rules Recap -->
+    <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-5">
+      <div id="editorPanel" class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"></div>
 
-  <footer class="mt-8 text-center text-xs text-slate-500 leading-relaxed">
-    重要節日皆已標註於各月份卡片中：母親節 5/9(日)、端午節 6/9(三)、父親節 8/8(日)、中秋節 9/15(三)、教師節 9/28(二) 與全年 9 個國定連假。
-  </footer>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-2.5 text-xs text-slate-600">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">目前定案規則與節日提醒</h3>
+          <span id="modBadge" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full"></span>
+        </div>
+        <ul class="space-y-1.5 leading-relaxed list-disc pl-4">
+          <li><strong>月中 3 天連排</strong>：第 3 週週日店長 → 週一股東 → 週二訓練（已避開中秋節）。</li>
+          <li><strong>2 月</strong>：2/14 情人節照開；<strong>月底不開</strong>。</li>
+          <li><strong>4 月</strong>：月底維持 <strong>4/29 店長、4/30 股東</strong>（勞動節補假照開）。</li>
+          <li><strong>年初行程</strong>：晶泉丰旅前 3 名 1/30–31、4–5 名 2/1–2；除夕 2/5、走春 2/7晚–2/9、初五開工 2/10。</li>
+          <li><strong>無撞期大節日</strong>：母親節 5/9、端午 6/9、父親節 8/8、中秋 9/15。</li>
+        </ul>
+      </div>
+    </aside>
+
+  </main>
 </div>
 
 <div id="toast" class="toast hide fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
@@ -140,301 +116,513 @@
 (() => {
   const YEAR = 2027;
   const WK = ['日', '一', '二', '三', '四', '五', '六'];
+  const STORAGE_KEY = 'store_cal_2027_v5';
 
-  const MONTH_HOLIDAYS = {
-    1:  ['元旦連假 1/1–1/3'],
-    2:  ['春節連假 2/4–2/10', '情人節 2/14', '228連假 2/27–3/1'],
-    3:  [],
-    4:  ['清明連假 4/3–4/6', '勞動節補假 4/30'],
-    5:  ['勞動節連假 4/30–5/2', '母親節 5/9(日)'],
-    6:  ['端午節 6/9(三)'],
-    7:  [],
-    8:  ['父親節 8/8(日)'],
-    9:  ['中秋節 9/15(三)', '教師節 9/28(二)'],
-    10: ['國慶連假 10/9–10/11', '光復節連假 10/23–10/25'],
-    11: [],
-    12: ['行憲/聖誕 12/24–12/26', '跨年連假 12/31–1/2']
-  };
-
-  const SPECIAL_MONTH_NOTES = {
-    1: [{ text: '晶泉丰旅（前3名）1/30(六)–1/31(日)', tone: 'violet' }],
-    2: [
-      { text: '晶泉丰旅（4-5名）2/1(一)–2/2(二)', tone: 'violet' },
-      { text: '除夕 2/5 · 走春 2/7晚–2/9 · 初五開工 2/10', tone: 'rose' }
-    ]
-  };
-
-  const EXTRA_BADGES = {
-    '1-end-sh': { text: '與晶泉丰旅同日', tone: 'violet' },
-    '2-mid-mgr': { text: '情人節照開', tone: 'rose' },
-    '4-end-sh': { text: '勞動節補假照開', tone: 'amber' }
+  const HOLIDAY_LABELS = {
+    '2027-01-01': '元旦', '2027-01-02': '元旦連假', '2027-01-03': '元旦連假',
+    '2027-02-04': '小年夜', '2027-02-05': '除夕', '2027-02-06': '初一',
+    '2027-02-07': '初二', '2027-02-08': '初三', '2027-02-09': '初四', '2027-02-10': '初五',
+    '2027-02-14': '西洋情人節',
+    '2027-02-27': '228連假', '2027-02-28': '228和平紀念日', '2027-03-01': '228補假',
+    '2027-04-03': '清明連假', '2027-04-04': '兒童節', '2027-04-05': '清明節', '2027-04-06': '兒童節補假',
+    '2027-04-30': '勞動節補假', '2027-05-01': '勞動節', '2027-05-02': '勞動節連假',
+    '2027-05-09': '母親節',
+    '2027-06-09': '端午節',
+    '2027-08-08': '父親節',
+    '2027-09-15': '中秋節',
+    '2027-09-28': '教師節',
+    '2027-10-09': '國慶連假', '2027-10-10': '國慶日', '2027-10-11': '國慶補假',
+    '2027-10-23': '光復節連假', '2027-10-24': '光復節連假', '2027-10-25': '光復節',
+    '2027-12-24': '行憲補假', '2027-12-25': '行憲/聖誕節', '2027-12-26': '行憲連假',
+    '2027-12-31': '2028元旦補假'
   };
 
   function pad(n) { return String(n).padStart(2, '0'); }
   function toISO(y, m, d) { return `${y}-${pad(m)}-${pad(d)}`; }
   function parseISO(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); }
   function addDays(iso, delta) {
-    const dt = parseISO(iso);
-    dt.setDate(dt.getDate() + delta);
+    const dt = parseISO(iso); dt.setDate(dt.getDate() + delta);
     return toISO(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
   }
-  function fmt(iso) {
+  function fmtShort(iso) {
     const dt = parseISO(iso);
-    return `${dt.getMonth() + 1}/${dt.getDate()}（${WK[dt.getDay()]}）`;
+    return `${dt.getMonth() + 1}/${dt.getDate()}(${WK[dt.getDay()]})`;
+  }
+  function fmtFull(iso) {
+    const dt = parseISO(iso);
+    return `${dt.getFullYear()} 年 ${dt.getMonth() + 1} 月 ${dt.getDate()} 日（星期${WK[dt.getDay()]}）`;
+  }
+  function daysInMonth(m) { return new Date(YEAR, m, 0).getDate(); }
+
+  function buildDefaults() {
+    const evs = [];
+    for (let m = 1; m <= 12; m++) {
+      const dim = daysInMonth(m);
+      const mondays = [];
+      for (let d = 1; d <= dim; d++) {
+        if (new Date(YEAR, m - 1, d).getDay() === 1) mondays.push(d);
+      }
+      const midSh = toISO(YEAR, m, mondays[2]);
+      const midMgr = addDays(midSh, -1);
+      const midTrn = addDays(midSh, 1);
+
+      evs.push({ id: `${m}-mid-mgr`, month: m, type: 'mgr', tag: '月中・店長會議', title: '店長會議', date: midMgr, endDate: midMgr, note: m === 2 ? '西洋情人節照開' : '', disabled: false });
+      evs.push({ id: `${m}-mid-sh`,  month: m, type: 'sh',  tag: '月中・店股東會議', title: '店股東會議', date: midSh, endDate: midSh, note: '', disabled: false });
+      evs.push({ id: `${m}-trn`,     month: m, type: 'trn', tag: '例行・從業人員訓練', title: '從業人員訓練', date: midTrn, endDate: midTrn, note: '月中店股東會議下一天', disabled: false });
+
+      if (m !== 2) {
+        evs.push({ id: `${m}-end-mgr`, month: m, type: 'mgr', tag: '月底・店長會議', title: '店長會議', date: toISO(YEAR, m, 29), endDate: toISO(YEAR, m, 29), note: '', disabled: false });
+        evs.push({ id: `${m}-end-sh`,  month: m, type: 'sh',  tag: '月底・店股東會議', title: '店股東會議', date: toISO(YEAR, m, 30), endDate: toISO(YEAR, m, 30), note: m === 4 ? '勞動節補假照開' : (m === 1 ? '與晶泉丰旅第一梯同日' : ''), disabled: false });
+      }
+    }
+    evs.push(
+      { id: 'sp-ws1', month: 1, type: 'retreat', tag: '二月內訓・第一梯', title: '晶泉丰旅內訓（前三名）', date: '2027-01-30', endDate: '2027-01-31', note: '前三名店面：1/30(六)–1/31(日)', disabled: false },
+      { id: 'sp-ws2', month: 2, type: 'retreat', tag: '二月內訓・第二梯', title: '晶泉丰旅內訓（四五名）', date: '2027-02-01', endDate: '2027-02-02', note: '四、五名店面：2/1(一)–2/2(二)', disabled: false },
+      { id: 'sp-eve', month: 2, type: 'cny',     tag: '春節圍爐',         title: '除夕夜',                 date: '2027-02-05', endDate: '2027-02-05', note: '隔日 2/6(六) 為大年初一', disabled: false },
+      { id: 'sp-trp', month: 2, type: 'cny',     tag: '春節走春',         title: '走春（初二晚–初四）',     date: '2027-02-07', endDate: '2027-02-09', note: '初二晚上（或初三）走到初四', disabled: false },
+      { id: 'sp-opn', month: 2, type: 'cny',     tag: '開工大吉',         title: '初五開工',               date: '2027-02-10', endDate: '2027-02-10', note: '2027 農曆初五開工', disabled: false }
+    );
+    return evs;
   }
 
-  // Generate final locked 2027 schedule
-  const MONTHS = [];
-  for (let m = 1; m <= 12; m++) {
-    const dim = new Date(YEAR, m, 0).getDate();
-    const mondays = [];
-    for (let d = 1; d <= dim; d++) {
-      if (new Date(YEAR, m - 1, d).getDay() === 1) mondays.push(d);
-    }
-    const midSh = toISO(YEAR, m, mondays[2]);
-    const midMgr = addDays(midSh, -1);
-    const trn = addDays(midSh, 1);
+  let state = {
+    filter: 'all',
+    selectedDate: '2027-01-19',
+    selectedId: '1-trn',
+    overrides: {},
+    customEvents: []
+  };
 
-    const items = [
-      { id: `${m}-mid-mgr`, type: 'mgr', label: '月中店長會', date: midMgr },
-      { id: `${m}-mid-sh`,  type: 'sh',  label: '月中股東會', date: midSh },
-      { id: `${m}-trn`,     type: 'trn', label: '人員訓練',   date: trn },
-    ];
-    if (m === 2) {
-      items.push({ id: `2-end-skip`, type: 'skip', label: '月底例會', date: null, text: '本月停開' });
-    } else {
-      items.push({ id: `${m}-end-mgr`, type: 'mgr', label: '月底店長會', date: toISO(YEAR, m, 29) });
-      items.push({ id: `${m}-end-sh`,  type: 'sh',  label: '月底股東會', date: toISO(YEAR, m, 30) });
-    }
+  function encodeShare(obj) {
+    try { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); } catch (_) { return ''; }
+  }
+  function decodeShare(str) {
+    try { return JSON.parse(decodeURIComponent(escape(atob(str)))); } catch (_) { return null; }
+  }
 
-    MONTHS.push({
-      month: m,
-      holidays: MONTH_HOLIDAYS[m] || [],
-      specials: SPECIAL_MONTH_NOTES[m] || [],
-      items
+  function loadState() {
+    if (window.location.hash && window.location.hash.startsWith('#d=')) {
+      const dec = decodeShare(window.location.hash.slice(3));
+      if (dec) {
+        state.overrides = dec.overrides || {};
+        state.customEvents = dec.customEvents || [];
+        showToast('已載入分享的微調版本');
+        return;
+      }
+    }
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          state.overrides = p.overrides || {};
+          state.customEvents = p.customEvents || [];
+        }
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        overrides: state.overrides,
+        customEvents: state.customEvents
+      }));
+    } catch (_) {}
+  }
+
+  function getAllEvents() {
+    const base = buildDefaults().map(ev => {
+      const ov = state.overrides[ev.id];
+      if (!ov) return { ...ev, isCustom: false };
+      return {
+        ...ev,
+        title: ov.title !== undefined ? ov.title : ev.title,
+        date: ov.date || ev.date,
+        endDate: ov.endDate || ov.date || ev.endDate,
+        note: ov.note !== undefined ? ov.note : ev.note,
+        disabled: Boolean(ov.disabled),
+        isCustom: true
+      };
     });
+    const customs = state.customEvents.map(c => ({ ...c, isCustom: true, disabled: false }));
+    return [...base, ...customs];
   }
 
-  let state = { filter: 'all', view: 'cards' };
+  function matchesFilter(ev) {
+    if (state.filter === 'all') return true;
+    if (state.filter === 'special') return ev.type === 'retreat' || ev.type === 'cny';
+    return ev.type === state.filter;
+  }
 
+  function eventOnDate(ev, iso) {
+    if (ev.disabled || !ev.date) return false;
+    return iso >= ev.date && iso <= (ev.endDate || ev.date);
+  }
+
+  let toastT = null;
   function showToast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.classList.remove('hide');
-    clearTimeout(window.__toastT);
-    window.__toastT = setTimeout(() => el.classList.add('hide'), 2200);
+    if (toastT) clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.add('hide'), 2200);
   }
 
-  function itemStyle(type) {
-    if (type === 'sh')   return { dot: 'bg-blue-700',  row: 'bg-blue-50/70 text-blue-950',   date: 'text-blue-900' };
-    if (type === 'mgr')  return { dot: 'bg-amber-600', row: 'bg-amber-50/70 text-amber-950', date: 'text-amber-900' };
-    if (type === 'trn')  return { dot: 'bg-teal-600',  row: 'bg-teal-50/70 text-teal-950',   date: 'text-teal-900' };
-    return { dot: 'bg-slate-300', row: 'bg-slate-100 text-slate-500', date: 'text-slate-500' };
+  function tagColor(type) {
+    if (type === 'mgr')     return 'bg-amber-100 text-amber-900';
+    if (type === 'sh')      return 'bg-blue-100 text-blue-900';
+    if (type === 'trn')     return 'bg-teal-100 text-teal-900';
+    if (type === 'retreat') return 'bg-violet-100 text-violet-900';
+    if (type === 'cny')     return 'bg-rose-100 text-rose-900';
+    return 'bg-slate-200 text-slate-900';
   }
 
-  function badgeClass(tone) {
-    if (tone === 'violet') return 'bg-violet-100 text-violet-900';
-    if (tone === 'rose')   return 'bg-rose-100 text-rose-900';
-    if (tone === 'amber')  return 'bg-amber-100 text-amber-900';
-    return 'bg-slate-100 text-slate-700';
-  }
+  function renderGrid(events) {
+    const grid = document.getElementById('calendarGrid');
+    let html = '';
 
-  function visibleItems(items) {
-    if (state.filter === 'all') return items;
-    return items.filter(x => x.type === state.filter);
-  }
+    for (let m = 1; m <= 12; m++) {
+      const dim = daysInMonth(m);
+      const firstDow = new Date(YEAR, m - 1, 1).getDay();
+      let cells = '';
+      for (let i = 0; i < firstDow; i++) cells += `<div></div>`;
 
-  function renderCards() {
-    const area = document.getElementById('contentArea');
-    const html = `
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        ${MONTHS.map(mo => {
-          const rows = visibleItems(mo.items);
-          const holTags = mo.holidays.map(h =>
-            `<span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-100">${h}</span>`
-          ).join('');
-          const spTags = mo.specials.map(s =>
-            `<div class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl ${badgeClass(s.tone)}">${s.text}</div>`
-          ).join('');
-          const rowHtml = rows.map(it => {
-            const st = itemStyle(it.type);
-            const extra = EXTRA_BADGES[it.id];
-            return `
-              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl ${st.row}">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-2.5 h-2.5 rounded-full shrink-0 ${st.dot}"></span>
-                  <span class="text-xs font-bold truncate">${it.label}</span>
-                </div>
-                <div class="text-right shrink-0">
-                  <span class="text-sm font-black mono ${st.date}">${it.date ? fmt(it.date) : it.text}</span>
-                  ${extra ? `<div class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeClass(extra.tone)} mt-0.5 inline-block ml-1">${extra.text}</div>` : ''}
-                </div>
-              </div>
-            `;
-          }).join('');
+      for (let d = 1; d <= dim; d++) {
+        const iso = toISO(YEAR, m, d);
+        const hol = HOLIDAY_LABELS[iso];
+        const dayEvs = events.filter(ev => matchesFilter(ev) && eventOnDate(ev, iso));
+        const isSel = state.selectedDate === iso;
 
-          return `
-            <article class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-sm flex flex-col gap-3">
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="text-xl font-black text-slate-900 mono">${mo.month} 月</h3>
-                <div class="flex flex-wrap justify-end gap-1">${holTags}</div>
-              </div>
-              ${spTags ? `<div class="space-y-1.5">${spTags}</div>` : ''}
-              <div class="space-y-1.5 mt-auto">
-                ${rowHtml || `<div class="text-xs text-slate-400 py-3 text-center">此篩選條件下無項目</div>`}
-              </div>
-            </article>
-          `;
-        }).join('')}
-      </div>
-    `;
-    area.innerHTML = html;
-  }
+        let cls = 'text-slate-700 hover:bg-slate-100';
+        if (dayEvs.some(e => e.type === 'retreat')) cls = 'bg-violet-600 text-white font-bold shadow-sm';
+        else if (dayEvs.some(e => e.type === 'cny')) cls = 'bg-rose-600 text-white font-bold shadow-sm';
+        else if (dayEvs.some(e => e.type === 'sh')) cls = 'bg-blue-700 text-white font-bold shadow-sm';
+        else if (dayEvs.some(e => e.type === 'mgr')) cls = 'bg-amber-600 text-white font-bold shadow-sm';
+        else if (dayEvs.some(e => e.type === 'trn')) cls = 'bg-teal-600 text-white font-bold shadow-sm';
+        else if (dayEvs.some(e => e.type === 'custom')) cls = 'bg-slate-700 text-white font-bold shadow-sm';
+        else if (hol) cls = 'bg-red-50 text-red-700 font-semibold';
 
-  function renderTable() {
-    const area = document.getElementById('contentArea');
-    const show = (t) => state.filter === 'all' || state.filter === t;
+        if (isSel) cls += ' ring-2 ring-slate-900 ring-offset-1';
 
-    const rows = MONTHS.map(mo => {
-      const mm = mo.items.find(x => x.id === `${mo.month}-mid-mgr`);
-      const ms = mo.items.find(x => x.id === `${mo.month}-mid-sh`);
-      const tr = mo.items.find(x => x.id === `${mo.month}-trn`);
-      const em = mo.items.find(x => x.id === `${mo.month}-end-mgr`);
-      const es = mo.items.find(x => x.id === `${mo.month}-end-sh`);
-      const skip = mo.month === 2;
+        const tooltip = [
+          ...dayEvs.map(e => e.title),
+          hol || ''
+        ].filter(Boolean).join(' · ');
 
-      return `
-        <tr class="border-b border-slate-100 hover:bg-slate-50">
-          <td class="py-3 px-3 font-black text-slate-900 mono whitespace-nowrap">${mo.month} 月</td>
-          ${show('mgr') ? `<td class="py-3 px-2.5 text-amber-900 font-bold mono whitespace-nowrap">${fmt(mm.date)}</td>` : ''}
-          ${show('sh')  ? `<td class="py-3 px-2.5 text-blue-900 font-bold mono whitespace-nowrap">${fmt(ms.date)}</td>` : ''}
-          ${show('trn') ? `<td class="py-3 px-2.5 text-teal-900 font-bold mono whitespace-nowrap">${fmt(tr.date)}</td>` : ''}
-          ${show('mgr') ? `<td class="py-3 px-2.5 font-bold mono whitespace-nowrap ${skip ? 'text-slate-400' : 'text-amber-900'}">${skip ? '不開' : fmt(em.date)}</td>` : ''}
-          ${show('sh')  ? `<td class="py-3 px-2.5 font-bold mono whitespace-nowrap ${skip ? 'text-slate-400' : 'text-blue-900'}">${skip ? '不開' : fmt(es.date)}</td>` : ''}
-          <td class="py-3 px-3 text-xs text-slate-600">
-            ${[...mo.specials.map(s => s.text), ...mo.holidays].join('；') || '—'}
-          </td>
-        </tr>
+        const multiDot = dayEvs.length > 1
+          ? `<span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-white ring-1 ring-slate-400"></span>`
+          : '';
+
+        cells += `
+          <button type="button" data-iso="${iso}" title="${tooltip}"
+            class="h-8 w-8 mx-auto rounded-lg text-xs mono flex items-center justify-center transition relative ${cls}">
+            ${d}${multiDot}
+          </button>
+        `;
+      }
+
+      html += `
+        <div class="border border-slate-200 rounded-2xl p-3 bg-slate-50/40">
+          <div class="flex items-center justify-between mb-2 px-1">
+            <span class="text-sm font-black text-slate-900">${m} 月</span>
+            ${m === 2
+              ? `<span class="text-[10px] font-bold text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded-full">月底不開</span>`
+              : `<span class="text-[11px] text-slate-400 mono">${dim} 天</span>`
+            }
+          </div>
+          <div class="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400 mb-1">
+            <span class="text-red-400">日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="text-slate-500">六</span>
+          </div>
+          <div class="grid grid-cols-7 gap-y-1 text-center">${cells}</div>
+        </div>
       `;
-    }).join('');
+    }
 
-    area.innerHTML = `
-      <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-sm overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
-          <thead>
-            <tr class="border-b-2 border-slate-900 text-xs text-slate-600 whitespace-nowrap">
-              <th class="py-2.5 px-3">月份</th>
-              ${show('mgr') ? '<th class="py-2.5 px-2.5 text-amber-900">月中店長</th>' : ''}
-              ${show('sh')  ? '<th class="py-2.5 px-2.5 text-blue-900">月中股東</th>' : ''}
-              ${show('trn') ? '<th class="py-2.5 px-2.5 text-teal-900">人員訓練</th>' : ''}
-              ${show('mgr') ? '<th class="py-2.5 px-2.5 text-amber-900">月底店長</th>' : ''}
-              ${show('sh')  ? '<th class="py-2.5 px-2.5 text-blue-900">月底股東</th>' : ''}
-              <th class="py-2.5 px-3">重要節日與內訓備註</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
+    grid.innerHTML = html;
+    grid.querySelectorAll('[data-iso]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const iso = btn.dataset.iso;
+        state.selectedDate = iso;
+        const onDay = getAllEvents().filter(ev => eventOnDate(ev, iso));
+        state.selectedId = onDay.length ? onDay[0].id : null;
+        render();
+      });
+    });
+  }
+
+  function renderEditor(events) {
+    const panel = document.getElementById('editorPanel');
+    const iso = state.selectedDate;
+    const hol = HOLIDAY_LABELS[iso];
+    const dayEvs = events.filter(ev => eventOnDate(ev, iso));
+    const activeEv = events.find(ev => ev.id === state.selectedId) || dayEvs[0] || null;
+
+    if (!activeEv) {
+      // Empty date -> Quick Add Custom Event
+      panel.innerHTML = `
+        <div class="space-y-3.5">
+          <div>
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${hol || '新增行程'}</span>
+            <h3 class="text-lg font-black text-slate-900 mt-1.5">${fmtFull(iso)}</h3>
+            <p class="text-xs text-slate-500 mt-0.5">這一天沒有預設會議，你可以直接新增自訂活動：</p>
+          </div>
+          <div class="space-y-2.5 pt-2 border-t border-slate-100">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">活動名稱</label>
+              <input id="newTitle" type="text" placeholder="例如：店聚、季末盤點、幹部訓練"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">開始日期</label>
+                <input id="newDate" type="date" min="2027-01-01" max="2027-12-31" value="${iso}"
+                  class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs mono focus:outline-none focus:ring-2 focus:ring-blue-600">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">結束日期</label>
+                <input id="newEnd" type="date" min="2027-01-01" max="2027-12-31" value="${iso}"
+                  class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs mono focus:outline-none focus:ring-2 focus:ring-blue-600">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">備註</label>
+              <textarea id="newNote" rows="2" placeholder="地點、名單或提醒…"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
+            </div>
+            <button id="btnAdd" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition">
+              新增到這一天
+            </button>
+          </div>
+        </div>
+      `;
+      document.getElementById('btnAdd').addEventListener('click', () => {
+        const title = document.getElementById('newTitle').value.trim();
+        const date = document.getElementById('newDate').value;
+        const endRaw = document.getElementById('newEnd').value || date;
+        const endDate = endRaw >= date ? endRaw : date;
+        const note = document.getElementById('newNote').value.trim();
+        if (!title || !date) { showToast('請先輸入活動名稱'); return; }
+        const id = 'c-' + Date.now();
+        state.customEvents.push({ id, title, tag: '自訂活動', type: 'custom', date, endDate, note });
+        state.selectedDate = date;
+        state.selectedId = id;
+        saveState(); render(); showToast(`已新增：${title}`);
+      });
+      return;
+    }
+
+    const isCustomItem = activeEv.type === 'custom';
+    const isMidSh = activeEv.id.endsWith('-mid-sh');
+    const isEndSh = activeEv.id.endsWith('-end-sh');
+
+    const switcherHtml = dayEvs.length > 1 ? `
+      <div class="flex flex-wrap gap-1.5 pb-2">
+        ${dayEvs.map(e => `
+          <button type="button" data-switch="${e.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${e.id === activeEv.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+            ${e.title}
+          </button>
+        `).join('')}
+      </div>
+    ` : '';
+
+    panel.innerHTML = `
+      <div class="space-y-3.5">
+        ${switcherHtml}
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ${tagColor(activeEv.type)}">${activeEv.tag}</span>
+            <h3 class="text-lg font-black text-slate-900 mt-1.5">${fmtFull(activeEv.date)}</h3>
+            ${activeEv.endDate && activeEv.endDate !== activeEv.date ? `<div class="text-xs font-semibold text-slate-500 mono">至 ${fmtShort(activeEv.endDate)}</div>` : ''}
+            ${hol ? `<div class="text-xs font-bold text-red-600 mt-0.5">節日：${hol}</div>` : ''}
+          </div>
+          ${activeEv.isCustom ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">已微調</span>` : ''}
+        </div>
+
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">標題</label>
+            <input id="edTitle" type="text" value="${activeEv.title}"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">調整日期</label>
+              <input id="edDate" type="date" min="2027-01-01" max="2027-12-31" value="${activeEv.date}"
+                class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs mono focus:outline-none focus:ring-2 focus:ring-blue-600">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">結束日期</label>
+              <input id="edEnd" type="date" min="2027-01-01" max="2027-12-31" value="${activeEv.endDate || activeEv.date}"
+                class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs mono focus:outline-none focus:ring-2 focus:ring-blue-600">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">備註／行程說明</label>
+            <textarea id="edNote" rows="2" placeholder="輸入地點、會議重點或改期原因…"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">${activeEv.note || ''}</textarea>
+          </div>
+          ${(isMidSh || isEndSh) ? `
+            <label class="flex items-center gap-2 text-xs font-semibold text-blue-900 bg-blue-50 p-2.5 rounded-xl cursor-pointer">
+              <input id="edSync" type="checkbox" checked class="rounded border-blue-300 text-blue-700">
+              <span>${isMidSh ? '同步移動：前一天店長會、隔天人員訓練' : '同步移動：前一天店長會'}</span>
+            </label>
+          ` : ''}
+          ${!isCustomItem ? `
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-50 p-2.5 rounded-xl cursor-pointer">
+              <input id="edDisable" type="checkbox" ${activeEv.disabled ? 'checked' : ''} class="rounded border-slate-300 text-red-600">
+              <span>設為本月停開（從年曆隱藏）</span>
+            </label>
+          ` : ''}
+          <div class="flex gap-2 pt-1">
+            <button id="btnSave" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition">
+              儲存此筆調整
+            </button>
+            ${isCustomItem
+              ? `<button id="btnDel" type="button" class="px-3.5 py-2 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100">刪除</button>`
+              : (activeEv.isCustom ? `<button id="btnRestore" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">還原</button>` : '')
+            }
+          </div>
+        </div>
       </div>
     `;
+
+    panel.querySelectorAll('[data-switch]').forEach(btn => {
+      btn.addEventListener('click', () => { state.selectedId = btn.dataset.switch; render(); });
+    });
+
+    document.getElementById('btnSave').addEventListener('click', () => {
+      const title = document.getElementById('edTitle').value.trim() || activeEv.title;
+      const date = document.getElementById('edDate').value;
+      const endRaw = document.getElementById('edEnd').value || date;
+      const endDate = endRaw >= date ? endRaw : date;
+      const note = document.getElementById('edNote').value.trim();
+      const disEl = document.getElementById('edDisable');
+      const syncEl = document.getElementById('edSync');
+      if (!date) return;
+
+      if (isCustomItem) {
+        const idx = state.customEvents.findIndex(x => x.id === activeEv.id);
+        if (idx >= 0) state.customEvents[idx] = { ...state.customEvents[idx], title, date, endDate, note };
+      } else {
+        state.overrides[activeEv.id] = { title, date, endDate, note, disabled: disEl ? disEl.checked : false };
+        if (syncEl && syncEl.checked) {
+          const m = activeEv.month;
+          if (isMidSh) {
+            const mgrD = addDays(date, -1), trnD = addDays(date, 1);
+            state.overrides[`${m}-mid-mgr`] = { ...(state.overrides[`${m}-mid-mgr`] || {}), date: mgrD, endDate: mgrD };
+            state.overrides[`${m}-trn`] = { ...(state.overrides[`${m}-trn`] || {}), date: trnD, endDate: trnD };
+          } else if (isEndSh) {
+            const mgrD = addDays(date, -1);
+            state.overrides[`${m}-end-mgr`] = { ...(state.overrides[`${m}-end-mgr`] || {}), date: mgrD, endDate: mgrD };
+          }
+        }
+      }
+      state.selectedDate = date;
+      saveState(); render(); showToast(`已儲存：${title}`);
+    });
+
+    const delBtn = document.getElementById('btnDel');
+    if (delBtn) delBtn.addEventListener('click', () => {
+      state.customEvents = state.customEvents.filter(x => x.id !== activeEv.id);
+      state.selectedId = null;
+      saveState(); render(); showToast('已刪除活動');
+    });
+
+    const resBtn = document.getElementById('btnRestore');
+    if (resBtn) resBtn.addEventListener('click', () => {
+      delete state.overrides[activeEv.id];
+      saveState(); render(); showToast('已還原為預設日期');
+    });
+  }
+
+  function syncToolbar() {
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      const active = btn.dataset.filter === state.filter;
+      btn.className = 'filter-btn px-2.5 py-1 rounded-lg text-xs font-bold transition ' + (
+        active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+      );
+    });
+    const modCount = Object.keys(state.overrides).length + state.customEvents.length;
+    const badge = document.getElementById('modBadge');
+    if (modCount > 0) {
+      badge.textContent = `已微調 ${modCount} 項`;
+      badge.classList.remove('hidden');
+    } else badge.classList.add('hidden');
   }
 
   function render() {
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      const active = btn.dataset.filter === state.filter;
-      btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition ' + (
-        active ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
-      );
-    });
-    document.querySelectorAll('.view-btn').forEach(btn => {
-      const active = btn.dataset.view === state.view;
-      btn.className = 'view-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition ' + (
-        active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
-      );
-    });
-    if (state.view === 'cards') renderCards();
-    else renderTable();
+    const events = getAllEvents();
+    syncToolbar();
+    renderGrid(events);
+    renderEditor(events);
   }
 
-  function copySummary() {
-    const lines = [
-      '【2027 門市年度會議、訓練與春節行事曆｜定案版】',
-      '• 月中連排：第3週 週日店長 → 週一股東 → 週二訓練',
-      '• 月底固定：29號店長 → 30號股東（2月底不開、4月底照開）',
-      '• 晶泉丰旅內訓：前3名 1/30(六)–1/31(日)｜4-5名 2/1(一)–2/2(二)',
-      '• 春節：除夕 2/5(五)｜走春 2/7(日)晚–2/9(二)｜初五開工 2/10(三)',
-      ''
-    ];
-    MONTHS.forEach(mo => {
-      const mm = mo.items.find(x => x.id === `${mo.month}-mid-mgr`);
-      const ms = mo.items.find(x => x.id === `${mo.month}-mid-sh`);
-      const tr = mo.items.find(x => x.id === `${mo.month}-trn`);
-      const endTxt = mo.month === 2
-        ? '月底：不開'
-        : `月底：店長 ${fmt(mo.items.find(x => x.id === `${mo.month}-end-mgr`).date)}、股東 ${fmt(mo.items.find(x => x.id === `${mo.month}-end-sh`).date)}`;
-      lines.push(`${pad(mo.month)}月｜月中：店長 ${fmt(mm.date)}、股東 ${fmt(ms.date)}、訓練 ${fmt(tr.date)}｜${endTxt}`);
-    });
-    const text = lines.join('\n');
+  function copyStr(text, msg) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast('已複製全年行事曆文字')).catch(() => fallbackCopy(text));
-    } else fallbackCopy(text);
+      navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallback(text, msg));
+    } else fallback(text, msg);
   }
-
-  function fallbackCopy(text) {
-    const ta = document.createElement('textarea');
-    ta.value = text; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); showToast('已複製全年行事曆文字'); } catch (_) { showToast('請手動選取複製'); }
+  function fallback(text, msg) {
+    const ta = document.createElement('textarea'); ta.value = text;
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast(msg); } catch (_) { showToast('請手動複製'); }
     document.body.removeChild(ta);
   }
 
-  function downloadICS() {
-    const evs = [];
-    MONTHS.forEach(mo => {
-      mo.items.forEach(it => {
-        if (it.date) evs.push({ id: it.id, start: it.date, end: addDays(it.date, 1), summary: it.label });
-      });
-    });
-    // Add special events
-    evs.push(
-      { id: 'sp-ws1', start: '2027-01-30', end: '2027-02-01', summary: '晶泉丰旅內訓（前三名）' },
-      { id: 'sp-ws2', start: '2027-02-01', end: '2027-02-03', summary: '晶泉丰旅內訓（四五名）' },
-      { id: 'sp-eve', start: '2027-02-05', end: '2027-02-06', summary: '除夕夜' },
-      { id: 'sp-trp', start: '2027-02-07', end: '2027-02-10', summary: '春節走春（初二晚–初四）' },
-      { id: 'sp-opn', start: '2027-02-10', end: '2027-02-11', summary: '初五開工' }
-    );
-    const lines = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//StoreCalendar2027//ZH-TW',
-      'CALSCALE:GREGORIAN', 'X-WR-CALNAME:2027 門市年度行事曆'
-    ];
-    evs.forEach(e => {
+  document.getElementById('btnShareLink').addEventListener('click', () => {
+    const base = window.location.origin + window.location.pathname;
+    const hasMods = Object.keys(state.overrides).length > 0 || state.customEvents.length > 0;
+    const url = hasMods ? `${base}#d=${encodeShare({ overrides: state.overrides, customEvents: state.customEvents })}` : base;
+    copyStr(url, hasMods ? '已複製含微調內容的分享連結' : '已複製年曆網址');
+  });
+
+  document.getElementById('btnCopy').addEventListener('click', () => {
+    const evs = getAllEvents().filter(e => !e.disabled);
+    const lines = ['【2027 門市年度行事曆】', ''];
+    for (let m = 1; m <= 12; m++) {
+      const ms = toISO(YEAR, m, 1), me = toISO(YEAR, m, daysInMonth(m));
+      const list = evs.filter(e => e.date >= ms && e.date <= me).sort((a, b) => a.date.localeCompare(b.date));
+      lines.push(`${pad(m)}月｜` + list.map(e => `${e.title} ${fmtShort(e.date)}${e.endDate && e.endDate !== e.date ? `–${fmtShort(e.endDate)}` : ''}`).join('、'));
+    }
+    copyStr(lines.join('\n'), '已複製全年文字摘要');
+  });
+
+  document.getElementById('btnIcs').addEventListener('click', () => {
+    const evs = getAllEvents().filter(e => !e.disabled && e.date);
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//StoreCal2027//ZH-TW', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:2027 門市行事曆'];
+    evs.forEach(ev => {
       lines.push(
         'BEGIN:VEVENT',
-        `UID:${e.id}@storecalendar2027`,
-        'DTSTAMP:20261219T151600Z',
-        `DTSTART;VALUE=DATE:${e.start.replace(/-/g, '')}`,
-        `DTEND;VALUE=DATE:${e.end.replace(/-/g, '')}`,
-        `SUMMARY:${e.summary}`,
+        `UID:${ev.id}-${ev.date.replace(/-/g, '')}@storecal2027`,
+        'DTSTAMP:20261219T152500Z',
+        `DTSTART;VALUE=DATE:${ev.date.replace(/-/g, '')}`,
+        `DTEND;VALUE=DATE:${addDays(ev.endDate || ev.date, 1).replace(/-/g, '')}`,
+        `SUMMARY:${ev.title}`,
+        `DESCRIPTION:${(ev.note || '').replace(/\n/g, '\\n')}`,
         'END:VEVENT'
       );
     });
     lines.push('END:VCALENDAR');
     const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = '2027_store_calendar_final.ics';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    const a = document.createElement('a'); a.href = url; a.download = '2027_store_calendar.ics';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
     showToast(`已匯出 ${evs.length} 筆行事曆事件`);
-  }
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    state.overrides = {}; state.customEvents = [];
+    saveState();
+    if (window.location.hash) history.replaceState(null, '', window.location.pathname);
+    render(); showToast('已還原為 2027 定案預設');
+  });
 
   document.querySelectorAll('.filter-btn').forEach(btn => {
     btn.addEventListener('click', () => { state.filter = btn.dataset.filter; render(); });
   });
-  document.querySelectorAll('.view-btn').forEach(btn => {
-    btn.addEventListener('click', () => { state.view = btn.dataset.view; render(); });
-  });
-  document.getElementById('btnCopy').addEventListener('click', copySummary);
-  document.getElementById('btnIcs').addEventListener('click', downloadICS);
 
+  loadState();
   render();
 })();
 </script>
