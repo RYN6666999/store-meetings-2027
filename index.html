@@ -99,7 +99,7 @@
         </div>
         <ul class="space-y-1.5 leading-relaxed list-disc pl-4">
           <li><strong>月中規則</strong>：每月第 2 個週一（須 ≥ 10 號，否則順延第 3 週一）為股東會；前一天週日為店長會；訓練優先 16 號（撞期則股東會隔天）。</li>
-          <li><strong>2 月</strong>：2/14 情人節照開；<strong>月底不開</strong>。</li>
+          <li><strong>2 月</strong>：2/14 情人節照開；月底加開 <strong>2/28（日）店長會議</strong>（無股東會）。</li>
           <li><strong>4 月</strong>：月底維持 <strong>4/29 店長、4/30 股東</strong>（勞動節補假照開）。</li>
           <li><strong>年初行程</strong>：晶泉丰旅前 3 名 1/30–31、4–5 名 2/1–2；除夕 2/5、走春 2/7晚–2/9、初五開工 2/10。</li>
           <li><strong>節日檢查</strong>：父親節 8/8、中秋 9/15、端午 6/9 已避開；<strong>留意 5/9 母親節、10/10–11 國慶連假</strong>（點日期即可改期）。</li>
@@ -116,7 +116,7 @@
 (() => {
   const YEAR = 2027;
   const WK = ['日', '一', '二', '三', '四', '五', '六'];
-  const STORAGE_KEY = 'store_cal_2027_v6';
+  const STORAGE_KEY = 'store_cal_2027_v7';
 
   const HOLIDAY_LABELS = {
     '2027-01-01': '元旦', '2027-01-02': '元旦連假', '2027-01-03': '元旦連假',
@@ -177,6 +177,8 @@
       if (m !== 2) {
         evs.push({ id: `${m}-end-mgr`, month: m, type: 'mgr', tag: '月底・店長會議', title: '店長會議', date: toISO(YEAR, m, 29), endDate: toISO(YEAR, m, 29), note: '', disabled: false });
         evs.push({ id: `${m}-end-sh`,  month: m, type: 'sh',  tag: '月底・店股東會議', title: '店股東會議', date: toISO(YEAR, m, 30), endDate: toISO(YEAR, m, 30), note: m === 4 ? '勞動節補假照開' : (m === 1 ? '與晶泉丰旅第一梯同日' : ''), disabled: false });
+      } else {
+        evs.push({ id: '2-end-mgr', month: 2, type: 'mgr', tag: '月底・店長會議', title: '店長會議', date: '2027-02-28', endDate: '2027-02-28', note: '228 和平紀念日當天召開', disabled: false });
       }
     }
     evs.push(
@@ -330,10 +332,7 @@
         <div class="border border-slate-200 rounded-2xl p-3 bg-slate-50/40">
           <div class="flex items-center justify-between mb-2 px-1">
             <span class="text-sm font-black text-slate-900">${m} 月</span>
-            ${m === 2
-              ? `<span class="text-[10px] font-bold text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded-full">月底不開</span>`
-              : `<span class="text-[11px] text-slate-400 mono">${dim} 天</span>`
-            }
+            <span class="text-[11px] text-slate-400 mono">${dim} 天</span>
           </div>
           <div class="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400 mb-1">
             <span class="text-red-400">日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="text-slate-500">六</span>
