@@ -98,11 +98,11 @@
           <span id="modBadge" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full"></span>
         </div>
         <ul class="space-y-1.5 leading-relaxed list-disc pl-4">
-          <li><strong>月中規則</strong>：店長會（1X 號週日）→ 隔天股東會（週一）→ 訓練優先 16 號（若撞期或在股東會前，順延至股東會隔天週二）。</li>
+          <li><strong>月中規則</strong>：每月第 2 個週一（須 ≥ 10 號，否則順延第 3 週一）為股東會；前一天週日為店長會；訓練優先 16 號（撞期則股東會隔天）。</li>
           <li><strong>2 月</strong>：2/14 情人節照開；<strong>月底不開</strong>。</li>
           <li><strong>4 月</strong>：月底維持 <strong>4/29 店長、4/30 股東</strong>（勞動節補假照開）。</li>
           <li><strong>年初行程</strong>：晶泉丰旅前 3 名 1/30–31、4–5 名 2/1–2；除夕 2/5、走春 2/7晚–2/9、初五開工 2/10。</li>
-          <li><strong>無撞期大節日</strong>：母親節 5/9、端午 6/9、父親節 8/8、中秋 9/15。</li>
+          <li><strong>節日檢查</strong>：父親節 8/8、中秋 9/15、端午 6/9 已避開；<strong>留意 5/9 母親節、10/10–11 國慶連假</strong>（點日期即可改期）。</li>
         </ul>
       </div>
     </aside>
@@ -116,7 +116,7 @@
 (() => {
   const YEAR = 2027;
   const WK = ['日', '一', '二', '三', '四', '五', '六'];
-  const STORAGE_KEY = 'store_cal_2027_v5';
+  const STORAGE_KEY = 'store_cal_2027_v6';
 
   const HOLIDAY_LABELS = {
     '2027-01-01': '元旦', '2027-01-02': '元旦連假', '2027-01-03': '元旦連假',
@@ -162,13 +162,17 @@
       for (let d = 1; d <= dim; d++) {
         if (new Date(YEAR, m - 1, d).getDay() === 1) mondays.push(d);
       }
-      const midSh = toISO(YEAR, m, mondays[2]);
+      const midShDay = mondays[1] >= 10 ? mondays[1] : mondays[2];
+      const midSh = toISO(YEAR, m, midShDay);
       const midMgr = addDays(midSh, -1);
-      const midTrn = addDays(midSh, 1);
+      const midTrn = midShDay < 16 ? toISO(YEAR, m, 16) : addDays(midSh, 1);
+      const mgrNote = m === 2 ? '西洋情人節照開' : (m === 5 ? '提醒：撞母親節 5/9（可於右側調整）' : (m === 10 ? '提醒：撞國慶日 10/10（可於右側調整）' : ''));
+      const shNote = m === 10 ? '提醒：撞國慶補假 10/11（可於右側調整）' : (mondays[1] < 10 ? `原第 2 週一為 ${mondays[1]} 號未達 10 號，順延至第 3 週一` : '');
+      const trnNote = midShDay < 16 ? '固定 16 號（在股東會後）' : '16 號撞股東會，依規則順延至股東會隔天';
 
-      evs.push({ id: `${m}-mid-mgr`, month: m, type: 'mgr', tag: '月中・店長會議', title: '店長會議', date: midMgr, endDate: midMgr, note: m === 2 ? '西洋情人節照開' : '', disabled: false });
-      evs.push({ id: `${m}-mid-sh`,  month: m, type: 'sh',  tag: '月中・店股東會議', title: '店股東會議', date: midSh, endDate: midSh, note: '', disabled: false });
-      evs.push({ id: `${m}-trn`,     month: m, type: 'trn', tag: '例行・從業人員訓練', title: '從業人員訓練', date: midTrn, endDate: midTrn, note: m === 2 || m === 3 || m === 11 ? '16 號（在股東會隔天）' : '16 號撞期／在股東會前，依規則順延至股東會隔天', disabled: false });
+      evs.push({ id: `${m}-mid-mgr`, month: m, type: 'mgr', tag: '月中・店長會議', title: '店長會議', date: midMgr, endDate: midMgr, note: mgrNote, disabled: false });
+      evs.push({ id: `${m}-mid-sh`,  month: m, type: 'sh',  tag: '月中・店股東會議', title: '店股東會議', date: midSh, endDate: midSh, note: shNote, disabled: false });
+      evs.push({ id: `${m}-trn`,     month: m, type: 'trn', tag: '例行・從業人員訓練', title: '從業人員訓練', date: midTrn, endDate: midTrn, note: trnNote, disabled: false });
 
       if (m !== 2) {
         evs.push({ id: `${m}-end-mgr`, month: m, type: 'mgr', tag: '月底・店長會議', title: '店長會議', date: toISO(YEAR, m, 29), endDate: toISO(YEAR, m, 29), note: '', disabled: false });
@@ -187,8 +191,8 @@
 
   let state = {
     filter: 'all',
-    selectedDate: '2027-01-19',
-    selectedId: '1-trn',
+    selectedDate: '2027-01-11',
+    selectedId: '1-mid-sh',
     overrides: {},
     customEvents: []
   };
