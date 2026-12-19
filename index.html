@@ -98,7 +98,7 @@
           <span id="modBadge" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full"></span>
         </div>
         <ul class="space-y-1.5 leading-relaxed list-disc pl-4">
-          <li><strong>月中 3 天連排</strong>：第 3 週週日店長 → 週一股東 → 週二訓練（已避開中秋節）。</li>
+          <li><strong>月中規則</strong>：店長會（1X 號週日）→ 隔天股東會（週一）→ 訓練優先 16 號（若撞期或在股東會前，順延至股東會隔天週二）。</li>
           <li><strong>2 月</strong>：2/14 情人節照開；<strong>月底不開</strong>。</li>
           <li><strong>4 月</strong>：月底維持 <strong>4/29 店長、4/30 股東</strong>（勞動節補假照開）。</li>
           <li><strong>年初行程</strong>：晶泉丰旅前 3 名 1/30–31、4–5 名 2/1–2；除夕 2/5、走春 2/7晚–2/9、初五開工 2/10。</li>
@@ -168,7 +168,7 @@
 
       evs.push({ id: `${m}-mid-mgr`, month: m, type: 'mgr', tag: '月中・店長會議', title: '店長會議', date: midMgr, endDate: midMgr, note: m === 2 ? '西洋情人節照開' : '', disabled: false });
       evs.push({ id: `${m}-mid-sh`,  month: m, type: 'sh',  tag: '月中・店股東會議', title: '店股東會議', date: midSh, endDate: midSh, note: '', disabled: false });
-      evs.push({ id: `${m}-trn`,     month: m, type: 'trn', tag: '例行・從業人員訓練', title: '從業人員訓練', date: midTrn, endDate: midTrn, note: '月中店股東會議下一天', disabled: false });
+      evs.push({ id: `${m}-trn`,     month: m, type: 'trn', tag: '例行・從業人員訓練', title: '從業人員訓練', date: midTrn, endDate: midTrn, note: m === 2 || m === 3 || m === 11 ? '16 號（在股東會隔天）' : '16 號撞期／在股東會前，依規則順延至股東會隔天', disabled: false });
 
       if (m !== 2) {
         evs.push({ id: `${m}-end-mgr`, month: m, type: 'mgr', tag: '月底・店長會議', title: '店長會議', date: toISO(YEAR, m, 29), endDate: toISO(YEAR, m, 29), note: '', disabled: false });
